@@ -1,0 +1,6 @@
+node_modules/
+test/*.png
+*.log
+.DS_Store
+supervisord.pid
+supervisor.sock

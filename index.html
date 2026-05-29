@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#eef3f8" />
+<title>Bumpaa! — はじき相撲アリーナ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='52' r='34' fill='%23ff8a3d'/%3E%3Ccircle cx='40' cy='46' r='5' fill='%2323344d'/%3E%3Ccircle cx='60' cy='46' r='5' fill='%2323344d'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="src/css/style.css" />
+</head>
+<body>
+<div id="app">
+  <!-- 3D canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- HUD overlay -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div id="timer" class="timer">2:00</div>
+      <div id="scoreboard" class="scoreboard"></div>
+    </div>
+    <div class="hud-hint" id="hud-hint">自分の玉を引っぱって離す → 敵を弾き飛ばせ！</div>
+  </div>
+
+  <!-- Aim drag indicator -->
+  <svg id="aim-layer" class="hidden" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <!-- ===== MENU SCREENS ===== -->
+  <div id="screens">
+    <!-- Title -->
+    <section id="screen-title" class="screen active">
+      <div class="brand">
+        <h1 class="logo">Bumpaa!</h1>
+        <p class="tagline">はじいて落とす、3D相撲アリーナ</p>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" data-go="solo">ひとりで遊ぶ（AI戦）</button>
+        <button class="btn btn-secondary" data-go="online">友達と対戦（オンライン）</button>
+        <button class="btn btn-ghost" data-go="howto">あそびかた</button>
+      </div>
+      <div class="footer-note">スマホ最適化 / 軽量3D / 約2分で1ゲーム</div>
+    </section>
+
+    <!-- How to -->
+    <section id="screen-howto" class="screen">
+      <h2 class="screen-title">あそびかた</h2>
+      <div class="howto-card">
+        <div class="howto-item"><span class="howto-num">1</span><div><b>引っぱる</b><br/>自分の玉を指でドラッグ。引っぱるほど強く弾けます。</div></div>
+        <div class="howto-item"><span class="howto-num">2</span><div><b>離して発射</b><br/>引っぱった逆方向にダッシュ！敵にぶつけよう。</div></div>
+        <div class="howto-item"><span class="howto-num">3</span><div><b>落とす</b><br/>敵をアリーナの外に弾き飛ばすと1点。制限時間で一番多い人が勝ち！</div></div>
+      </div>
+      <button class="btn btn-secondary" data-go="title">もどる</button>
+    </section>
+
+    <!-- Solo setup -->
+    <section id="screen-solo" class="screen">
+      <h2 class="screen-title">ひとりで遊ぶ</h2>
+      <div class="setup-block">
+        <label class="field-label">モード</label>
+        <div class="seg" id="solo-mode">
+          <button class="seg-btn active" data-mode="ffa1">1 vs 1</button>
+          <button class="seg-btn" data-mode="ffa6">6人バトル</button>
+          <button class="seg-btn" data-mode="team33">3 vs 3</button>
+        </div>
+      </div>
+      <div class="setup-block">
+        <label class="field-label">CPUの強さ</label>
+        <div class="seg" id="solo-diff">
+          <button class="seg-btn" data-diff="easy">よわい</button>
+          <button class="seg-btn active" data-diff="normal">ふつう</button>
+          <button class="seg-btn" data-diff="hard">つよい</button>
+        </div>
+      </div>
+      <div class="setup-block">
+        <label class="field-label">あなたの色</label>
+        <div class="color-picker" id="solo-color"></div>
+      </div>
+      <button class="btn btn-primary" id="solo-start">スタート！</button>
+      <button class="btn btn-ghost" data-go="title">もどる</button>
+    </section>
+
+    <!-- Online lobby -->
+    <section id="screen-online" class="screen">
+      <h2 class="screen-title">友達と対戦</h2>
+      <div class="setup-block">
+        <label class="field-label">名前</label>
+        <input id="online-name" class="text-input" maxlength="10" placeholder="プレイヤー名" />
+      </div>
+      <div class="setup-block">
+        <label class="field-label">あなたの色</label>
+        <div class="color-picker" id="online-color"></div>
+      </div>
+      <div class="online-actions">
+        <button class="btn btn-primary" id="create-room">部屋をつくる</button>
+        <div class="or">または</div>
+        <div class="join-row">
+          <input id="room-code" class="text-input" maxlength="6" placeholder="部屋コード" />
+          <button class="btn btn-secondary" id="join-room">入る</button>
+        </div>
+      </div>
+      <button class="btn btn-ghost" data-go="title">もどる</button>
+      <div id="online-status" class="online-status"></div>
+    </section>
+
+    <!-- Room (waiting) -->
+    <section id="screen-room" class="screen">
+      <h2 class="screen-title">待機ロビー</h2>
+      <div class="room-code-box">
+        <div class="room-code-label">部屋コード</div>
+        <div class="room-code-value" id="room-code-display">------</div>
+        <button class="btn btn-mini" id="copy-invite">招待リンクをコピー</button>
+      </div>
+      <div class="setup-block">
+        <label class="field-label">モード（ホストが選択）</label>
+        <div class="seg" id="room-mode">
+          <button class="seg-btn active" data-mode="ffa1">1 vs 1</button>
+          <button class="seg-btn" data-mode="ffa6">6人バトル</button>
+          <button class="seg-btn" data-mode="team33">3 vs 3</button>
+        </div>
+      </div>
+      <div class="player-list" id="player-list"></div>
+      <button class="btn btn-primary" id="room-start">全員でスタート</button>
+      <button class="btn btn-ghost" id="room-leave">退出</button>
+      <div id="room-status" class="online-status"></div>
+    </section>
+
+    <!-- Result -->
+    <section id="screen-result" class="screen">
+      <h2 class="screen-title" id="result-title">リザルト</h2>
+      <div class="result-board" id="result-board"></div>
+      <button class="btn btn-primary" id="rematch">もう一回！</button>
+      <button class="btn btn-ghost" id="back-title">タイトルへ</button>
+    </section>
+  </div>
+
+  <!-- Loading -->
+  <div id="loading" class="loading hidden"><div class="spinner"></div><div id="loading-text">接続中...</div></div>
+</div>
+
+<script type="module" src="src/js/main.js"></script>
+</body>
+</html>
