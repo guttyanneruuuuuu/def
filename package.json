@@ -1,0 +1,18 @@
+{
+  "name": "webapp",
+  "version": "1.0.0",
+  "description": "スマホブラウザで遊べる、軽量3Dのオリジナル対戦アクションゲーム。 **自分の玉を指で引っぱって離すと、その逆方向へダッシュ！** 敵をアリーナの外へ弾き飛ばして得点を競います。約2分で1ゲーム、サクッと何度も遊べます。",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.60.0"
+  }
+}

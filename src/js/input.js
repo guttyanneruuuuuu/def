@@ -1,4 +1,5 @@
-// ===== Touch/Pointer input: drag from your ball, release to launch (slingshot) =====
+// ===== Touch/Pointer input: drag from anywhere, release to launch (slingshot) =====
+// v2: anywhere-drag (not just on the ball), dead-zone, power clamp, ready-gating.
 export class InputController {
   constructor(canvas, renderer){
     this.canvas = canvas;
@@ -9,7 +10,11 @@ export class InputController {
     this.localEntity = null;
     this.enabled = false;
     this.maxDragPx = 160;   // px drag for full power (computed on resize)
+    this.minDragPx = 14;    // dead zone
     this.onLaunch = ()=>{};
+    this.onChargeStart = ()=>{};
+    this.onChargeMove = ()=>{};
+    this.canLaunch = ()=>true;   // gating callback (cooldown etc.)
 
     this._bind();
     this._recalc();
@@ -18,7 +23,7 @@ export class InputController {
 
   _recalc(){
     const w = window.innerWidth, h = window.innerHeight;
-    this.maxDragPx = Math.min(w,h) * 0.32;
+    this.maxDragPx = Math.min(w,h) * 0.34;
   }
 
   setLocal(entity){ this.localEntity = entity; }
@@ -37,12 +42,14 @@ export class InputController {
       this.startX = p.x; this.startY = p.y;
       this.curX = p.x; this.curY = p.y;
       this.localEntity.charging = true;
+      this.onChargeStart();
       e.preventDefault();
     };
     const move = (e)=>{
       if(!this.active) return;
       const p = this._pos(e);
       this.curX = p.x; this.curY = p.y;
+      this.onChargeMove(this.chargePower());
       e.preventDefault();
     };
     const up = (e)=>{
@@ -52,15 +59,11 @@ export class InputController {
       const dy = this.curY - this.startY;
       const len = Math.hypot(dx,dy);
       if(this.localEntity){ this.localEntity.charging = false; }
-      if(len < 12){ // tap = no launch
-        return;
-      }
-      const power = Math.min(1, len / this.maxDragPx);
-      // launch in OPPOSITE direction of drag (slingshot). Convert screen dir to world dir.
-      // We map screen-space drag direction to world XZ using camera orientation.
-      const dir = this._screenDirToWorld(-dx, -dy);
-      this.onLaunch(dir.x, dir.z, power);
-      e.preventDefault();
+      if(len < this.minDragPx){ return; }            // tap = no launch
+      const power = Math.min(1, (len-this.minDragPx) / (this.maxDragPx-this.minDragPx));
+      const dir = this._screenDirToWorld(-dx, -dy);   // opposite of drag (slingshot)
+      this.onLaunch(dir.x, dir.z, Math.max(0.12, power));
+      if(e.preventDefault) e.preventDefault();
     };
 
     this.canvas.addEventListener('touchstart', down, {passive:false});
@@ -74,7 +77,6 @@ export class InputController {
 
   // map a screen-space direction (dx,dy in px) to world XZ direction
   _screenDirToWorld(dx, dy){
-    // Sample two ground points to derive the screen->world mapping near the ball.
     const e = this.localEntity;
     const base = this.renderer.worldToScreen(e.x, e.z);
     const w1 = this.renderer.screenToWorld(base.x + dx, base.y + dy);
@@ -83,10 +85,15 @@ export class InputController {
     return { x: wx/len, z: wz/len };
   }
 
-  // current charge power 0..1 (for UI)
+  // current launch direction in world space (normalized) — for trajectory preview
+  launchDirWorld(){
+    const dx = this.curX - this.startX, dy = this.curY - this.startY;
+    return this._screenDirToWorld(-dx, -dy);
+  }
+
   chargePower(){
     if(!this.active) return 0;
     const len = Math.hypot(this.curX-this.startX, this.curY-this.startY);
-    return Math.min(1, len/this.maxDragPx);
+    return Math.min(1, Math.max(0,(len-this.minDragPx)/(this.maxDragPx-this.minDragPx)));
   }
 }

@@ -18,38 +18,56 @@
   <!-- HUD overlay -->
   <div id="hud" class="hidden">
     <div class="hud-top">
-      <div id="timer" class="timer">2:00</div>
+      <div id="timer" class="timer">1:30</div>
       <div id="scoreboard" class="scoreboard"></div>
     </div>
-    <div class="hud-hint" id="hud-hint">自分の玉を引っぱって離す → 敵を弾き飛ばせ！</div>
+    <div id="power-status" class="power-status"></div>
+    <div class="hud-hint" id="hud-hint">画面をドラッグして離す → 自分の玉が逆方向にダッシュ！</div>
   </div>
+
+  <!-- Countdown -->
+  <div id="countdown" class="countdown hidden">3</div>
 
   <!-- Aim drag indicator -->
   <svg id="aim-layer" class="hidden" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <!-- Sound toggle -->
+  <button id="sound-toggle" class="sound-toggle" aria-label="サウンド切替">🔊</button>
 
   <!-- ===== MENU SCREENS ===== -->
   <div id="screens">
     <!-- Title -->
     <section id="screen-title" class="screen active">
+      <div class="title-balls" aria-hidden="true">
+        <span class="tb tb1"></span><span class="tb tb2"></span><span class="tb tb3"></span>
+      </div>
       <div class="brand">
         <h1 class="logo">Bumpaa!</h1>
         <p class="tagline">はじいて落とす、3D相撲アリーナ</p>
       </div>
       <div class="menu-buttons">
-        <button class="btn btn-primary" data-go="solo">ひとりで遊ぶ（AI戦）</button>
-        <button class="btn btn-secondary" data-go="online">友達と対戦（オンライン）</button>
-        <button class="btn btn-ghost" data-go="howto">あそびかた</button>
+        <button class="btn btn-primary" data-go="solo"><span class="btn-ic">🎮</span>ひとりで遊ぶ</button>
+        <button class="btn btn-secondary" data-go="online"><span class="btn-ic">👥</span>友達と対戦</button>
+        <button class="btn btn-ghost" data-go="howto"><span class="btn-ic">📖</span>あそびかた</button>
       </div>
-      <div class="footer-note">スマホ最適化 / 軽量3D / 約2分で1ゲーム</div>
+      <div class="footer-note">スマホ最適化 / 軽量3D / コンボ＆パワーアップ搭載</div>
     </section>
 
     <!-- How to -->
     <section id="screen-howto" class="screen">
       <h2 class="screen-title">あそびかた</h2>
       <div class="howto-card">
-        <div class="howto-item"><span class="howto-num">1</span><div><b>引っぱる</b><br/>自分の玉を指でドラッグ。引っぱるほど強く弾けます。</div></div>
-        <div class="howto-item"><span class="howto-num">2</span><div><b>離して発射</b><br/>引っぱった逆方向にダッシュ！敵にぶつけよう。</div></div>
-        <div class="howto-item"><span class="howto-num">3</span><div><b>落とす</b><br/>敵をアリーナの外に弾き飛ばすと1点。制限時間で一番多い人が勝ち！</div></div>
+        <div class="howto-item"><span class="howto-num">1</span><div><b>引っぱる</b><br/>画面のどこでもドラッグでチャージ。引っぱるほど強く弾けます。</div></div>
+        <div class="howto-item"><span class="howto-num">2</span><div><b>離して発射</b><br/>引っぱった逆方向にダッシュ！点線の予測軌道を狙って敵にぶつけよう。</div></div>
+        <div class="howto-item"><span class="howto-num">3</span><div><b>落とす</b><br/>敵をアリーナの外に弾き飛ばすと得点。連続で落とすと<b>コンボボーナス</b>！</div></div>
+        <div class="howto-item"><span class="howto-num">4</span><div><b>アリーナが縮む</b><br/>後半は足場がどんどん縮小。終盤は一発逆転のチャンス！</div></div>
+      </div>
+      <h3 class="sub-title">パワーアップ</h3>
+      <div class="pu-grid">
+        <div class="pu-card" style="--c:#ff5252"><span class="pu-ic">⚡</span><b>パワー</b><small>弾く力アップ</small></div>
+        <div class="pu-card" style="--c:#4dd2ff"><span class="pu-ic">🛡</span><b>シールド</b><small>弾き返し強化</small></div>
+        <div class="pu-card" style="--c:#b07bff"><span class="pu-ic">⚓</span><b>ヘビー</b><small>重くて踏ん張る</small></div>
+        <div class="pu-card" style="--c:#ffd84d"><span class="pu-ic">💨</span><b>スピード</b><small>連射クールダウン短縮</small></div>
       </div>
       <button class="btn btn-secondary" data-go="title">もどる</button>
     </section>

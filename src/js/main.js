@@ -1,10 +1,24 @@
 // ===== Entry point: menu navigation + game launch =====
 import { Game, MODES, COLORS } from './game.js';
 import { HUD } from './hud.js';
+import { sound } from './audio.js';
 
 const canvas = document.getElementById('game-canvas');
 const hud = new HUD();
 const game = new Game({ canvas, hud });
+
+// ---------- sound toggle ----------
+const soundBtn = document.getElementById('sound-toggle');
+let soundOn = true;
+soundBtn?.addEventListener('click', ()=>{
+  soundOn = !soundOn;
+  sound.setMuted(!soundOn);
+  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  if(soundOn) sound.resume();
+});
+// resume audio on first interaction
+const resumeAudio = ()=>{ sound.resume(); window.removeEventListener('pointerdown', resumeAudio); };
+window.addEventListener('pointerdown', resumeAudio);
 
 // idle render so background looks alive
 let idleRAF;
@@ -23,7 +37,7 @@ function goto(name){
   if(screens[name]) screens[name].classList.add('active');
 }
 document.querySelectorAll('[data-go]').forEach(b=>{
-  b.addEventListener('click', ()=>goto(b.dataset.go));
+  b.addEventListener('click', ()=>{ sound.resume(); sound.uiTap(); goto(b.dataset.go); });
 });
 
 // ---------- segmented controls ----------
@@ -32,6 +46,7 @@ function bindSeg(id, onChange){
   if(!seg) return;
   seg.addEventListener('click', e=>{
     const btn = e.target.closest('.seg-btn'); if(!btn) return;
+    sound.uiTap();
     seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
     onChange && onChange(btn.dataset);
